@@ -2,7 +2,7 @@ const express = require('express')
 const app = express()
 const cors = require('cors')
 const port = 3000 || process.env.PORT;
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 
 
@@ -25,18 +25,46 @@ async function run() {
         await client.connect();
         const database = client.db('Volunteer-data-collection')
         const postCollection = database.collection('volunteer-need-posts')
+        const volunteerCollection = database.collection('volunteer-collection')
 
         app.get('/posts', async (req, res) => {
             const limitParams = req.query.limit;
+            const search = req.query.search
+            const query = {}
+            if (search) {
+                query.postTitle = search
+            }
+
             const limit = parseInt(limitParams)
-            const result = await postCollection.find().sort({ deadline: 1 }).limit(limit).toArray()
+            const result = await postCollection.find(query).sort({ deadline: 1 }).limit(limit).toArray()
+            res.send(result)
+        })
+
+        app.get('/posts/:id', async (req, res) => {
+            const id = req.params.id
+            const query = { _id: new ObjectId(id) }
+            const result = await postCollection.findOne(query)
             res.send(result)
         })
 
         app.post('/posts', async (req, res) => {
-            const data = req.body.formObj
-            console.log(data);
-            // const result = await postCollection.insertOne(data)
+            const data = req.body.data
+            const result = await postCollection.insertOne(data)
+            res.send(result)
+        })
+
+        app.post('/volunteer', async (req, res) => {
+            const data = req.body.formObj;
+            const result = await volunteerCollection.insertOne(data)
+            res.send(result)
+        })
+
+        app.patch('/posts/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: id }
+            const volunteerDecrement = { $inc: { volunteersNeeded: -1 } }
+            const result = postCollection.updateOne(query, volunteerDecrement)
+            res.send(result)
         })
 
 
