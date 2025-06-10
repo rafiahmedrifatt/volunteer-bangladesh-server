@@ -30,9 +30,13 @@ async function run() {
         app.get('/posts', async (req, res) => {
             const limitParams = req.query.limit;
             const search = req.query.search
+            const email = req.query.email
             const query = {}
             if (search) {
                 query.postTitle = search
+            }
+            if (email) {
+                query['organizerInfo.email'] = email
             }
 
             const limit = parseInt(limitParams)
@@ -44,6 +48,13 @@ async function run() {
             const id = req.params.id
             const query = { _id: new ObjectId(id) }
             const result = await postCollection.findOne(query)
+            res.send(result)
+        })
+
+        app.get('/myApplication', (req, res) => {
+            const email = req.query.email;
+            const query = { email: email }
+            const result = volunteerCollection.find(query).toArray()
             res.send(result)
         })
 
