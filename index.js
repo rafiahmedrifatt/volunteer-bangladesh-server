@@ -39,6 +39,7 @@ async function run() {
                 query['organizerInfo.email'] = email
             }
 
+
             const limit = parseInt(limitParams)
             const result = await postCollection.find(query).sort({ deadline: 1 }).limit(limit).toArray()
             res.send(result)
@@ -53,7 +54,7 @@ async function run() {
 
         app.get('/myApplication', (req, res) => {
             const email = req.query.email;
-            const query = { email: email }
+            const query = { volunteerEmail: email }
             const result = volunteerCollection.find(query).toArray()
             res.send(result)
         })
