@@ -52,10 +52,11 @@ async function run() {
             res.send(result)
         })
 
-        app.get('/myApplication', (req, res) => {
+        app.get('/myApplication', async (req, res) => {
             const email = req.query.email;
+            console.log(email);
             const query = { volunteerEmail: email }
-            const result = volunteerCollection.find(query).toArray()
+            const result = await volunteerCollection.find(query).toArray()
             res.send(result)
         })
 
@@ -76,6 +77,17 @@ async function run() {
             const query = { _id: id }
             const volunteerDecrement = { $inc: { volunteersNeeded: -1 } }
             const result = postCollection.updateOne(query, volunteerDecrement)
+            res.send(result)
+        })
+
+        app.patch('/updatePosts/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const data = req.body
+            const update = {
+                $set: data
+            }
+            const result = await postCollection.updateOne(query, update)
             res.send(result)
         })
 
