@@ -54,7 +54,6 @@ async function run() {
 
         app.get('/myApplication', async (req, res) => {
             const email = req.query.email;
-            console.log(email);
             const query = { volunteerEmail: email }
             const result = await volunteerCollection.find(query).toArray()
             res.send(result)
@@ -91,6 +90,19 @@ async function run() {
             res.send(result)
         })
 
+        app.delete('/posts/:id', async (req, res) => {
+            const id = req.params.id
+            const query = { _id: new ObjectId(id) }
+            const result = await postCollection.deleteOne(query)
+            res.send(result)
+        })
+
+        app.delete('/volunteer/:id', async (req, res) => {
+            const id = req.params.id
+            const query = { _id: new ObjectId(id) }
+            const result = volunteerCollection.deleteOne(query)
+            res.send(result)
+        })
 
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
