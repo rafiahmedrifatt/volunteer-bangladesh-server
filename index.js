@@ -2,12 +2,45 @@ const express = require('express')
 const app = express()
 const cors = require('cors')
 const port = 3000 || process.env.PORT;
+const admin = require('firebase-admin')
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 
 
 app.use(cors())
 app.use(express.json())
+
+
+var serviceAccount = require("./volunteer-management-project-firebase-admin.json");
+
+admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount)
+});
+
+const verifyToken = async (req, res, next) => {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).send('Unauthorized Access');
+    }
+
+    const idToken = authHeader.split(' ')[1];
+
+    try {
+        const decoded = await admin.auth().verifyIdToken(idToken);
+        req.decoded = decoded;
+        next();
+    } catch (err) {
+        return res.status(401).send('Unauthorized token');
+    }
+};
+
+const verifyEmail = (req, res, next) => {
+    if (req.decoded.email !== req.query.email) {
+        return res.status(401).send('Unauthorized Token')
+    }
+    next()
+}
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.9lzg8ht.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -30,7 +63,6 @@ async function run() {
         app.get('/posts', async (req, res) => {
             const limitParams = req.query.limit;
             const search = req.query.search
-            const email = req.query.email
             const query = {}
             if (search) {
                 query.postTitle = search
@@ -41,7 +73,15 @@ async function run() {
 
 
             const limit = parseInt(limitParams)
-            const result = await postCollection.find(query).sort({ deadline: 1 }).limit(limit).toArray()
+            const result = await postCollection.find().sort({ deadline: 1 }).limit(limit).toArray()
+            res.send(result)
+        })
+        app.get('/post', verifyToken, verifyEmail, async (req, res) => {
+            const email = req.query.email
+            const query = {
+                "organizerInfo.email": email
+            };
+            const result = await postCollection.find(query).toArray()
             res.send(result)
         })
 
@@ -52,7 +92,7 @@ async function run() {
             res.send(result)
         })
 
-        app.get('/myApplication', async (req, res) => {
+        app.get('/myApplication', verifyToken, verifyEmail, async (req, res) => {
             const email = req.query.email;
             const query = { volunteerEmail: email }
             const result = await volunteerCollection.find(query).toArray()
