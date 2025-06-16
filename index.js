@@ -73,7 +73,7 @@ async function run() {
 
         app.patch('/posts/:id', async (req, res) => {
             const id = req.params.id;
-            const query = { _id: id }
+            const query = { _id: new ObjectId(id) }
             const volunteerDecrement = { $inc: { volunteersNeeded: -1 } }
             const result = postCollection.updateOne(query, volunteerDecrement)
             res.send(result)
