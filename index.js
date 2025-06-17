@@ -55,7 +55,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
     try {
-        await client.connect();
+        // await client.connect();
         const database = client.db('Volunteer-data-collection')
         const postCollection = database.collection('volunteer-need-posts')
         const volunteerCollection = database.collection('volunteer-collection')
@@ -97,7 +97,7 @@ async function run() {
             res.send(result)
         })
 
-        app.post('/posts', async (req, res) => {
+        app.post('/posts', verifyToken, async (req, res) => {
             const data = req.body.data
             const result = await postCollection.insertOne(data)
             res.send(result)
