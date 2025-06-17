@@ -62,18 +62,15 @@ async function run() {
 
         app.get('/posts', async (req, res) => {
             const limitParams = req.query.limit;
-            const search = req.query.search
+            const search = req.query.search;
             const query = {}
             if (search) {
-                query.postTitle = search
-            }
-            if (email) {
-                query['organizerInfo.email'] = email
+                query.postTitle = { $regex: search, $options: 'i' };
             }
 
 
             const limit = parseInt(limitParams)
-            const result = await postCollection.find().sort({ deadline: 1 }).limit(limit).toArray()
+            const result = await postCollection.find(query).sort({ deadline: 1 }).limit(limit).toArray()
             res.send(result)
         })
         app.get('/post', verifyToken, verifyEmail, async (req, res) => {
@@ -96,6 +93,7 @@ async function run() {
             const email = req.query.email;
             const query = { volunteerEmail: email }
             const result = await volunteerCollection.find(query).toArray()
+            console.log(result);
             res.send(result)
         })
 
@@ -114,8 +112,9 @@ async function run() {
         app.patch('/posts/:id', async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) }
+            console.log(query);
             const volunteerDecrement = { $inc: { volunteersNeeded: -1 } }
-            const result = postCollection.updateOne(query, volunteerDecrement)
+            const result = await postCollection.updateOne(query, volunteerDecrement)
             res.send(result)
         })
 
@@ -140,7 +139,7 @@ async function run() {
         app.delete('/volunteer/:id', async (req, res) => {
             const id = req.params.id
             const query = { _id: new ObjectId(id) }
-            const result = volunteerCollection.deleteOne(query)
+            const result = await volunteerCollection.deleteOne(query)
             res.send(result)
         })
 
