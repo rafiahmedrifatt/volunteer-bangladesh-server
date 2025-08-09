@@ -93,7 +93,6 @@ async function run() {
             const email = req.query.email;
             const query = { volunteerEmail: email }
             const result = await volunteerCollection.find(query).toArray()
-            console.log(result);
             res.send(result)
         })
 
@@ -104,7 +103,7 @@ async function run() {
         })
 
         app.post('/volunteer', async (req, res) => {
-            const data = req.body.formObj;
+            const data = req.body.rest;
             const result = await volunteerCollection.insertOne(data)
             res.send(result)
         })
@@ -112,7 +111,6 @@ async function run() {
         app.patch('/posts/:id', async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) }
-            console.log(query);
             const volunteerDecrement = { $inc: { volunteersNeeded: -1 } }
             const result = await postCollection.updateOne(query, volunteerDecrement)
             res.send(result)
@@ -143,8 +141,8 @@ async function run() {
             res.send(result)
         })
 
-        await client.db("admin").command({ ping: 1 });
-        console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        // await client.db("admin").command({ ping: 1 });
+        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
 
         // await client.close();
